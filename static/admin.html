@@ -123,8 +123,9 @@ code{background:#111828;padding:1px 6px;border-radius:3px;color:var(--gold);font
     </div>
     <label>涉及角色（用化名，逗号分隔）</label>
     <input id="f_chars" placeholder="导师A, 新人B">
-    <label>标签</label>
+    <label>标签（点选，或自己输入新标签）</label>
     <div class="tagline" id="tags"></div>
+    <input id="tagInput" placeholder="输入新标签后按回车，例如：挖宝、RP店、代清" style="margin-top:8px">
     <label>一句话摘要（卡片上显示）</label>
     <input id="f_summary" placeholder="一句话说清这条瓜是什么">
     <label>正文（Markdown）</label>
@@ -148,8 +149,8 @@ code{background:#111828;padding:1px 6px;border-radius:3px;color:var(--gold);font
 const REPO = 'windclimes/ff14-gua';
 const DIR = 'data';
 const API = `https://api.github.com/repos/${REPO}/contents/${DIR}`;
-const TAGS = ['绝本','零式','团队矛盾','代练','RMT','封号','招募欺诈','鸽子','社死','其他'];
-
+const TAGS_DEFAULT = ['绝本','零式','团队矛盾','代练','RMT','封号','招募欺诈','鸽子','社死','其他'];
+let tagPool = [...TAGS_DEFAULT];   // 已有标签 + 本次新加的
 let token = localStorage.getItem('gh_pat') || '';
 let files = [];        // [{name, sha, slug}]
 let editing = null;    // 正在编辑的 slug
@@ -212,16 +213,39 @@ function renderList() {
 function renderTags() {
   const box = $('tags');
   box.innerHTML = '';
-  TAGS.forEach(t => {
+  // 已有池 + 已选但池里没有的（自定义标签）
+  const all = [...new Set([...tagPool.filter(t => TAGS_DEFAULT.includes(t) || true), ...pickedTags])];
+  all.forEach(t => {
     const s = document.createElement('span');
     s.className = 'tg' + (pickedTags.has(t) ? ' on' : '');
     s.textContent = t;
+    s.title = '点击选中/取消';
     s.addEventListener('click', () => {
       pickedTags.has(t) ? pickedTags.delete(t) : pickedTags.add(t);
       renderTags();
     });
     box.appendChild(s);
   });
+}
+
+function addCustomTag() {
+  const v = $('tagInput').value.trim().replace(/[,，、\s]+/g, '');
+  if (!v) return;
+  if (!tagPool.includes(v)) tagPool.unshift(v);
+  pickedTags.add(v);
+  $('tagInput').value = '';
+  renderTags();
+}
+
+async function loadTagPool() {
+  try {
+    const r = await fetch('../tags.json', { cache: 'no-store' });
+    if (r.ok) {
+      const arr = await r.json();
+      tagPool = [...new Set([...TAGS_DEFAULT, ...arr])];
+      renderTags();
+    }
+  } catch (e) { /* 忽略，用默认表 */ }
 }
 
 function resetForm() {
@@ -379,6 +403,7 @@ function boot() {
   $('app').style.display = '';
   $('logout').style.display = '';
   resetForm();
+  loadTagPool();
   loadList();
 }
 

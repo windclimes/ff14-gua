@@ -25,7 +25,7 @@ DIST_DIR = os.path.join(ROOT, "dist")
 SITE_TITLE = "艾欧泽亚瓜田"
 SITE_SUB = "FF14 玩家社区事件记录"
 
-TAGS = ["绝本", "零式", "团队矛盾", "代练", "RMT", "封号", "招募欺诈", "鸽子", "社死", "其他"]
+TAGS_FALLBACK = ["绝本", "零式", "团队矛盾", "代练", "RMT", "封号", "招募欺诈", "鸽子", "社死", "其他"]
 
 
 # ---------------- 解析 ----------------
@@ -150,7 +150,7 @@ def st_cls(status):
     return {"未回应": "open", "已回应": "replied", "已解决": "done", "存疑": "doubt"}.get(status, "open")
 
 
-def render_index(items):
+def render_index(items, tags):
     cards = []
     for it in items:
         taghtml = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in it["tags"])
@@ -163,7 +163,7 @@ def render_index(items):
             taghtml=taghtml,
         ))
 
-    tagbar = "".join(f'<button class="chip" data-tag="{html.escape(t)}">{html.escape(t)}</button>' for t in TAGS)
+    tagbar = "".join(f'<button class="chip" data-tag="{html.escape(t)}">{html.escape(t)}</button>' for t in tags)
 
     content = f"""
 <section class="hero">
@@ -276,6 +276,7 @@ def main():
     ap.add_argument("--serve", action="store_true")
     args = ap.parse_args()
 
+    # 标签：从已有内容自动聚合（按出现次数排序），没有内容时用默认表
     if not os.path.isdir(DATA_DIR):
         sys.exit("找不到 data/ 目录")
 
@@ -289,11 +290,21 @@ def main():
             print(f"[跳过] {e}")
     items.sort(key=lambda x: x["date"], reverse=True)
 
+    from collections import Counter
+    cnt = Counter()
+    for it in items:
+        for t in it["tags"]:
+            if t:
+                cnt[t] += 1
+    tag_list = [t for t, _ in cnt.most_common()] or list(TAGS_FALLBACK)
+
     if os.path.isdir(DIST_DIR):
         shutil.rmtree(DIST_DIR)
     os.makedirs(os.path.join(DIST_DIR, "gua"), exist_ok=True)
 
-    open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8").write(render_index(items))
+    open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8").write(render_index(items, tag_list))
+    import json
+    open(os.path.join(DIST_DIR, "tags.json"), "w", encoding="utf-8").write(json.dumps(tag_list, ensure_ascii=False))
     open(os.path.join(DIST_DIR, "about.html"), "w", encoding="utf-8").write(render_about())
     for it in items:
         open(os.path.join(DIST_DIR, "gua", it["slug"] + ".html"), "w", encoding="utf-8").write(render_detail(it))
