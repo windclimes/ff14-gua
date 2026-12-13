@@ -92,6 +92,12 @@ code{background:#111828;padding:1px 6px;border-radius:3px;color:var(--gold);font
     <div class="err" id="listErr"></div>
   </div>
 
+  <h2>草稿箱（只存在本机浏览器，不会发布）</h2>
+  <div class="panel">
+    <div class="list" id="draftList"></div>
+    <div class="hint" id="draftEmpty">暂无草稿。填表时点「保存草稿」即可存在这里。</div>
+  </div>
+
   <h2 id="formTitle">新建</h2>
   <div class="panel">
     <div class="row">
@@ -132,6 +138,7 @@ code{background:#111828;padding:1px 6px;border-radius:3px;color:var(--gold);font
     <textarea id="f_body" placeholder="## 事件经过&#10;&#10;**07-21**　发生了什么。&#10;&#10;## 证据来源&#10;&#10;- 公开帖链接（已脱敏）&#10;&#10;## 当事人回应&#10;&#10;未见回应。&#10;&#10;## 现状&#10;&#10;未解决。"></textarea>
     <div class="row-btns">
       <button class="btn-gold" id="publishBtn">发布到网站</button>
+      <button class="btn-ghost" id="draftBtn">保存草稿</button>
       <button class="btn-ghost" id="cancelBtn">取消</button>
       <button class="btn-ghost" id="deleteBtn" style="display:none;color:var(--bad)">删除这条</button>
     </div>
@@ -248,6 +255,97 @@ async function loadTagPool() {
   } catch (e) { /* 忽略，用默认表 */ }
 }
 
+
+/* ---------- 草稿（localStorage） ---------- */
+const DKEY = 'gua_drafts';
+const readDrafts = () => { try { return JSON.parse(localStorage.getItem(DKEY) || '{}'); } catch { return {}; } };
+const writeDrafts = o => localStorage.setItem(DKEY, JSON.stringify(o));
+const draftId = () => editing || 'new';
+
+function collectForm() {
+  return {
+    title: f_title.value,
+    date: f_date.value,
+    server: f_server.value,
+    status: f_status.value,
+    chars: f_chars.value,
+    summary: f_summary.value,
+    body: f_body.value,
+    tags: [...pickedTags],
+    savedAt: Date.now(),
+  };
+}
+
+function saveDraft(silent) {
+  const d = collectForm();
+  if (!d.title.trim() && !d.body.trim()) {
+    if (!silent) pubErr.textContent = '标题和正文都空着，没必要存草稿';
+    return false;
+  }
+  const o = readDrafts();
+  o[draftId()] = d;
+  writeDrafts(o);
+  renderDrafts();
+  pubOk.textContent = '✔ 草稿已保存（只在本机，不会发布）';
+  pubErr.textContent = '';
+  return true;
+}
+
+function restoreDraft(id) {
+  const d = readDrafts()[id];
+  if (!d) return;
+  editing = (id === 'new') ? null : id;
+  formTitle.textContent = editing ? ('编辑：' + editing + '（草稿）') : '新建（草稿）';
+  f_title.value = d.title || '';
+  f_date.value = d.date || '';
+  f_server.value = d.server || '拉诺西亚';
+  f_status.value = d.status || '未回应';
+  f_chars.value = d.chars || '';
+  f_summary.value = d.summary || '';
+  f_body.value = d.body || '';
+  pickedTags = new Set(d.tags || []);
+  renderTags();
+  deleteBtn.style.display = editing ? '' : 'none';
+  pubOk.textContent = '↺ 已恢复草稿，改完记得点「发布到网站」';
+  pubErr.textContent = '';
+  window.scrollTo({ top: formTitle.offsetTop - 80, behavior: 'smooth' });
+}
+
+function dropDraft(id) {
+  const o = readDrafts();
+  delete o[id];
+  writeDrafts(o);
+  renderDrafts();
+}
+
+function renderDrafts() {
+  const o = readDrafts();
+  const keys = Object.keys(o).sort((a, b) => (o[b].savedAt || 0) - (o[a].savedAt || 0));
+  const box = draftList;
+  box.innerHTML = '';
+  draftEmpty.style.display = keys.length ? 'none' : '';
+  keys.forEach(k => {
+    const d = o[k];
+    const tm = new Date(d.savedAt || Date.now());
+    const stamp = tm.getMonth() + 1 + '-' + tm.getDate() + ' ' +
+                  String(tm.getHours()).padStart(2, '0') + ':' + String(tm.getMinutes()).padStart(2, '0');
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = <span class=nm>
+        <span style="color:var(--dim);font-size:12px"> · </span></span>
+      <span class="act">
+        <button class="btn-ghost" data-rs="">继续编辑</button>
+        <button class="btn-ghost" data-dl="" style="color:var(--bad)">删</button>
+      </span>;
+    box.appendChild(el);
+  });
+  box.querySelectorAll('[data-rs]').forEach(b => b.addEventListener('click', () => restoreDraft(b.dataset.rs)));
+  box.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => {
+    dropDraft(b.dataset.dl);
+    pubOk.textContent = '草稿已删除';
+  }));
+}
+
 function resetForm() {
   editing = null;
   pickedTags = new Set();
@@ -324,6 +422,7 @@ async function publish() {
     $('pubOk').textContent = editing
       ? '✔ 已更新，约 1 分钟后网站刷新'
       : `✔ 已发布（${name}），约 1 分钟后网站刷新`;
+    dropDraft(editing || 'new');
     await loadList();
     if (!editing) resetForm();
   } catch (e) {
@@ -403,6 +502,11 @@ function boot() {
   $('app').style.display = '';
   $('logout').style.display = '';
   resetForm();
+  renderDrafts();
+  const d = readDrafts();
+  if (d['new'] && (d['new'].title || d['new'].body)) {
+    setTimeout(() => restoreDraft('new'), 60);
+  }
   loadTagPool();
   loadList();
 }
