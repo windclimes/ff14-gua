@@ -17,7 +17,7 @@ function unauthorized() {
   return new Response('401 需要登录', {
     status: 401,
     headers: {
-      'WWW-Authenticate': 'Basic realm="艾欧泽亚瓜田 · 后台", charset="UTF-8"',
+      'WWW-Authenticate': 'Basic realm="FF14 Gua Admin", charset="UTF-8"',
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'no-store',
     },
