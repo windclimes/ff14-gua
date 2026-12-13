@@ -159,10 +159,10 @@ def st_cls(status):
     return {"未回应": "open", "已回应": "replied", "已解决": "done", "存疑": "doubt"}.get(status, "open")
 
 
-RADAR_LABELS = ["证据强度", "时间跨度", "涉及人数", "影响范围", "信息完整度", "处理进度"]
+RADAR_LABELS = ["神人数量", "时间跨度", "涉及人数", "影响范围", "信息完整度", "抽象程度"]
 
 
-def radar_svg(values, labels=None, size=400, caption="事件六维 · 仅评事不评人"):
+def radar_svg(values, labels=None, size=400, caption="事件六维 · 对事不对人"):
     """六维雷达图（内联 SVG，只评事不评人）"""
     labels = labels or RADAR_LABELS
     vals = []
