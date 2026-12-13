@@ -213,3 +213,8 @@ main { max-width: 1060px; margin: 0 auto; padding: 30px 22px 66px; }
   .grid { grid-template-columns: 1fr; }
   .brand { letter-spacing: 2px; }
 }
+
+/* 雷达图容器 */
+.radar-box { margin: 26px 0 6px; display: flex; justify-content: center; }
+.radar-box.meme { margin-top: 10px; opacity: .92; }
+.radar-box svg { border: 1px solid var(--line); border-radius: 6px; }

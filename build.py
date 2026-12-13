@@ -11,6 +11,7 @@
 
 import argparse
 import html
+import math
 import os
 import re
 import shutil
@@ -57,6 +58,9 @@ def parse_md(path):
     meta.setdefault("date", "2026-01-01")
     meta.setdefault("server", "未知")
     meta.setdefault("region", "")
+    meta.setdefault("radar", [])
+    meta.setdefault("radar2", [])
+    meta.setdefault("radar2_labels", [])
     meta.setdefault("status", "未回应")
     meta.setdefault("tags", [])
     meta.setdefault("characters", [])
@@ -155,6 +159,85 @@ def st_cls(status):
     return {"未回应": "open", "已回应": "replied", "已解决": "done", "存疑": "doubt"}.get(status, "open")
 
 
+RADAR_LABELS = ["证据强度", "时间跨度", "涉及人数", "影响范围", "信息完整度", "处理进度"]
+
+
+def radar_svg(values, labels=None, size=400, caption="事件六维 · 仅评事不评人"):
+    """六维雷达图（内联 SVG，只评事不评人）"""
+    labels = labels or RADAR_LABELS
+    vals = []
+    for v in values:
+        try:
+            f = float(v)
+        except (TypeError, ValueError):
+            f = 0.0
+        vals.append(max(0.0, min(5.0, f)))
+    while len(vals) < 6:
+        vals.append(0.0)
+    vals = vals[:6]
+
+    H = size + 36
+    cx, cy = size / 2.0, size * 0.47
+    rmax = size * 0.255
+    lr = rmax * 1.34
+    n = 6
+    ang = [math.radians(-90 + i * 360.0 / n) for i in range(n)]
+
+    def pt(i, r):
+        return cx + r * math.cos(ang[i]), cy + r * math.sin(ang[i])
+
+    GOLD, GOLD_DIM, AETHER = "#d9b96a", "#4d452c", "#7fc7e8"
+    out = [f'<svg viewBox="0 0 {size} {H}" xmlns="http://www.w3.org/2000/svg" '
+           f'style="max-width:{size}px;width:100%;height:auto;display:block;margin:0 auto">',
+           f'<rect width="{size}" height="{H}" fill="#161d2e" rx="6"/>']
+
+    for k in range(1, 6):
+        r = rmax * k / 5.0
+        pts = " ".join(f"{pt(i, r)[0]:.1f},{pt(i, r)[1]:.1f}" for i in range(n))
+        out.append(f'<polygon points="{pts}" fill="none" stroke="{GOLD_DIM}" stroke-width="0.8" '
+                   f'opacity="{0.35 + 0.08 * k:.2f}"/>')
+
+    for i in range(n):
+        x, y = pt(i, rmax)
+        out.append(f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{x:.1f}" y2="{y:.1f}" '
+                   f'stroke="{GOLD_DIM}" stroke-width="0.8" opacity="0.55"/>')
+
+    dpts = [pt(i, rmax * vals[i] / 5.0) for i in range(n)]
+    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in dpts)
+    out.append(f'<polygon points="{poly}" fill="{GOLD}" fill-opacity="0.22" '
+               f'stroke="{GOLD}" stroke-width="2" stroke-linejoin="round"/>')
+    for x, y in dpts:
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.2" fill="{GOLD}" '
+                   f'stroke="#0d1220" stroke-width="1"/>')
+
+    for i in range(n):
+        lx, ly = pt(i, lr)
+        c, s = math.cos(ang[i]), math.sin(ang[i])
+        if c > 0.25:
+            anchor = "start"
+        elif c < -0.25:
+            anchor = "end"
+        else:
+            anchor = "middle"
+        if s < -0.5:
+            name_y, val_y = ly - 15, ly + 1
+        elif s > 0.5:
+            name_y, val_y = ly + 4, ly + 20
+        else:
+            name_y, val_y = ly - 6, ly + 9
+        out.append(f'<text x="{lx:.1f}" y="{name_y:.1f}" fill="#ece5d3" font-size="13" '
+                   f'text-anchor="{anchor}" font-family="Songti SC,SimSun,serif">'
+                   f'{html.escape(labels[i])}</text>')
+        out.append(f'<text x="{lx:.1f}" y="{val_y:.1f}" fill="{AETHER}" font-size="12" '
+                   f'text-anchor="{anchor}" font-family="monospace">{vals[i]:g}/5</text>')
+
+    out.append(f'<text x="{cx:.1f}" y="{H - 12}" fill="#8a7440" font-size="11" '
+               f'text-anchor="middle" font-family="Songti SC,SimSun,serif">'
+               f'{html.escape(caption)}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
 def render_index(items, tags):
     cards = []
     for it in items:
@@ -220,6 +303,13 @@ def render_detail(it):
     targets = side(it["targets"])
     chars = "、".join(html.escape(c) for c in it["characters"]) or "—"
     body = md_to_html(it["body"])
+    radar_block = ""
+    if it.get("radar"):
+        radar_block += ('<div class="radar-box">' + radar_svg(it["radar"]) + '</div>')
+    if it.get("radar2") and it.get("radar2_labels"):
+        radar_block += ('<div class="radar-box meme">'
+                        + radar_svg(it["radar2"], labels=it["radar2_labels"][:6], caption="抽象六维 · 纯属玩梗，不含事实评价")
+                        + '</div>')
 
     content = f"""
 <article class="detail">
@@ -233,6 +323,7 @@ def render_detail(it):
   <p class="chars">挂人者：<b>{posters}</b></p>
   <p class="chars">被挂者：<b>{targets}</b></p>
   <div class="tags">{tags}</div>
+  {radar_block}
   <div class="body">{body}</div>
   <div class="notice">
     <p>本页只记录<b>公开可查的事实与证据</b>，不评价个人品行，不代表对争议的最终判断。</p>
@@ -241,7 +332,7 @@ def render_detail(it):
 </article>
 """
     return PAGE.format(title=it["title"] + " · " + SITE_TITLE, desc=html.escape(it["summary"]) or SITE_TITLE,
-                       posters=posters, targets=targets,
+                       posters=posters, targets=targets, radar_block=radar_block,
                        css="../" + CSS_LINK, root="../", home="../", site=SITE_TITLE, sub=SITE_SUB, content=content)
 
 

@@ -154,6 +154,9 @@ code{background:#111828;padding:1px 6px;border-radius:3px;color:var(--gold);font
     <div class="tagline" id="tags"></div>
     <input id="tagInput" placeholder="输入新标签后按回车，例如：挖宝、RP店、代清" style="margin-top:8px">
 
+    <div class="sec">事件六维（可选，1—5 分；全选 0 则不显示）</div>
+    <div class="row3" id="radar-rows"></div>
+
     <label>一句话摘要（卡片上显示）</label>
     <input id="f_summary" placeholder="一句话说清这条瓜是什么">
 
@@ -337,6 +340,7 @@ function collectForm() {
     summary: $('f_summary').value,
     body: $('f_body').value,
     tags: [...pickedTags],
+    radar: collectRadar(),
     savedAt: Date.now(),
   };
 }
@@ -354,6 +358,7 @@ function applyForm(d) {
   $('f_summary').value = d.summary || '';
   $('f_body').value    = d.body    || '';
   pickedTags = new Set(d.tags || []);
+  renderRadarInputs(d.radar || []);
   renderTags();
 }
 
@@ -419,6 +424,41 @@ function renderDrafts() {
 }
 
 /* ===================== 表单 ===================== */
+const RADAR_DIMS = ["证据强度", "时间跨度", "涉及人数", "影响范围", "信息完整度", "处理进度"];
+
+function renderRadarInputs(values) {
+  const box = $('radar-rows');
+  if (!box) return;
+  box.innerHTML = '';
+  RADAR_DIMS.forEach((name, i) => {
+    const wrap = document.createElement('div');
+    const lab = document.createElement('label');
+    lab.textContent = `${i + 1}. ${name}`;
+    lab.style.margin = '6px 0 4px';
+    const sel = document.createElement('select');
+    sel.id = 'radar_' + i;
+    [0, 1, 2, 3, 4, 5].forEach(v => {
+      const o = document.createElement('option');
+      o.value = v;
+      o.textContent = v === 0 ? '不评分' : v + ' 分';
+      sel.appendChild(o);
+    });
+    sel.value = String((values && values[i]) || 0);
+    wrap.appendChild(lab);
+    wrap.appendChild(sel);
+    box.appendChild(wrap);
+  });
+}
+
+function collectRadar() {
+  const out = [];
+  for (let i = 0; i < 6; i++) {
+    const el = $('radar_' + i);
+    out.push(el ? Number(el.value) || 0 : 0);
+  }
+  return out;
+}
+
 function resetForm() {
   editing = null;
   pickedTags = new Set();
@@ -434,6 +474,7 @@ function resetForm() {
   $('f_chars').value = '';
   $('f_summary').value = '';
   $('f_body').value = '## 事件经过\n\n**MM-DD**　发生了什么。\n\n## 证据来源\n\n- 公开帖链接（已脱敏）\n\n## 当事人回应\n\n未见回应。\n\n## 现状\n\n未解决。';
+  renderRadarInputs([]);
   $('deleteBtn').style.display = 'none';
   $('pubOk').textContent = '';
   $('pubErr').textContent = '';
@@ -446,6 +487,7 @@ function buildMd() {
   const targets = [fmtPerson($('f_target_id').value, $('f_target_sv').value)].filter(Boolean);
   const chars   = [...posters, ...targets, ...others];
   const region  = $('f_region').value;
+  const rd      = collectRadar();
   const srv     = (posters[0] || targets[0] || '');
   const srvName = srv.includes('@') ? srv.split('@').pop() : '';
 
@@ -461,6 +503,7 @@ function buildMd() {
     `tags: [${[...pickedTags].join(', ')}]`,
     `status: ${$('f_status').value}`,
     `summary: ${$('f_summary').value.trim()}`,
+    `radar: [${rd.join(', ')}]`,
     '---',
     '',
     $('f_body').value.trim(),
@@ -546,6 +589,7 @@ async function openEdit(slug) {
       posterId: pid, posterSv: psv, targetId: tid, targetSv: tsv,
       chars: arr(head.characters).filter(c => !known.has(c)).join(', '),
       summary: head.summary, body: m[2].trim(), tags: arr(head.tags),
+      radar: arr(head.radar).map(Number),
     });
     window.scrollTo({ top: $('formTitle').offsetTop - 80, behavior: 'smooth' });
   } catch (e) {
