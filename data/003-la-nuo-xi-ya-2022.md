@@ -2,7 +2,10 @@
 title: 生产职导师与新人纠纷升级为线上挂人，最终和解
 date: 2022-07-31
 server: 拉诺西亚
-characters: [导师A, 新人B]
+region: 陆行鸟
+characters: [导师A@拉诺西亚, 新人B@拉诺西亚]
+posters: [导师A@拉诺西亚]
+targets: [新人B@拉诺西亚]
 tags: [团队矛盾, 社死]
 status: 已解决
 summary: 导师与新人因游戏内沟通产生矛盾，双方在多个社区互相投稿，事件升级至报警，最终由当事人监护人出面和解，新人公开道歉。

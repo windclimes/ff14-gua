@@ -56,9 +56,14 @@ def parse_md(path):
     meta.setdefault("title", slug)
     meta.setdefault("date", "2026-01-01")
     meta.setdefault("server", "未知")
+    meta.setdefault("region", "")
     meta.setdefault("status", "未回应")
     meta.setdefault("tags", [])
     meta.setdefault("characters", [])
+    meta.setdefault("posters", [])
+    meta.setdefault("targets", [])
+    if not meta["characters"]:
+        meta["characters"] = meta["posters"] + meta["targets"]
     meta.setdefault("summary", "")
     return meta
 
@@ -209,6 +214,10 @@ chips.forEach(ch => ch.addEventListener('click', () => {{
 
 def render_detail(it):
     tags = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in it["tags"])
+    def side(lst):
+        return "、".join(html.escape(x) for x in lst) if lst else "未标注"
+    posters = side(it["posters"])
+    targets = side(it["targets"])
     chars = "、".join(html.escape(c) for c in it["characters"]) or "—"
     body = md_to_html(it["body"])
 
@@ -218,10 +227,11 @@ def render_detail(it):
   <h1>{html.escape(it["title"])}</h1>
   <div class="meta">
     <span>{html.escape(it["date"])}</span>
-    <span>{html.escape(it["server"])}</span>
+    <span>{html.escape(it["region"] + " / " + it["server"] if it["region"] else it["server"])}</span>
     <span class="status s-{st_cls(it['status'])}">{html.escape(it["status"])}</span>
   </div>
-  <p class="chars">涉及角色：{chars}</p>
+  <p class="chars">挂人者：<b>{posters}</b></p>
+  <p class="chars">被挂者：<b>{targets}</b></p>
   <div class="tags">{tags}</div>
   <div class="body">{body}</div>
   <div class="notice">
@@ -231,6 +241,7 @@ def render_detail(it):
 </article>
 """
     return PAGE.format(title=it["title"] + " · " + SITE_TITLE, desc=html.escape(it["summary"]) or SITE_TITLE,
+                       posters=posters, targets=targets,
                        css="../" + CSS_LINK, root="../", site=SITE_TITLE, sub=SITE_SUB, content=content)
 
 

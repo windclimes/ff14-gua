@@ -26,19 +26,19 @@ main{max-width:1000px;margin:0 auto;padding:26px 20px 70px}
 h2{color:var(--goldb);letter-spacing:2px;font-size:19px;border-left:2px solid var(--dim);padding-left:12px}
 .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);
   border-radius:4px;padding:18px;margin-bottom:20px;box-shadow:inset 0 1px 0 rgba(240,211,138,.06)}
-label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;letter-spacing:.5px}
+label{display:block;font-size:13px;color:var(--muted);margin:13px 0 5px;letter-spacing:.5px}
 input,textarea,select{width:100%;padding:10px 12px;background:#111828;color:var(--text);
   border:1px solid var(--line2);border-radius:3px;font:14px/1.6 "Songti SC","SimSun",serif;outline:none}
 input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(217,185,106,.12)}
-textarea{min-height:260px;resize:vertical;font-family:"Consolas","Courier New",monospace;font-size:13.5px}
+textarea{min-height:250px;resize:vertical;font-family:"Consolas","Courier New",monospace;font-size:13.5px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:640px){.row{grid-template-columns:1fr}}
+.row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+@media(max-width:640px){.row,.row3{grid-template-columns:1fr}}
 button{padding:10px 18px;border-radius:3px;border:1px solid var(--line2);cursor:pointer;
-  font:14px "Songti SC","SimSun",serif;letter-spacing:1px;transition:.15s}
+  font:14px "Songti SC","SimSun",serif;letter-spacing:1px;transition:.15s;background:transparent;color:var(--muted)}
+button:hover{color:var(--gold);border-color:var(--dim)}
 .btn-gold{background:linear-gradient(180deg,var(--gold),var(--dim));color:#16202e;border-color:var(--goldb);font-weight:700}
-.btn-gold:hover{filter:brightness(1.1)}
-.btn-ghost{background:transparent;color:var(--muted)}
-.btn-ghost:hover{color:var(--gold);border-color:var(--dim)}
+.btn-gold:hover{filter:brightness(1.1);color:#16202e}
 .row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
 .err{color:var(--bad);font-size:13px;margin-top:8px;white-space:pre-wrap}
@@ -47,14 +47,13 @@ button{padding:10px 18px;border-radius:3px;border:1px solid var(--line2);cursor:
 .item{display:flex;justify-content:space-between;align-items:center;gap:12px;
   background:#111828;border:1px solid var(--line);border-radius:3px;padding:10px 13px;font-size:13.5px}
 .item .nm{color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item .act{display:flex;gap:8px}
+.item .act{display:flex;gap:8px;flex:none}
 .item button{padding:5px 11px;font-size:12.5px}
 .tagline{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .tg{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:3px;color:var(--muted);cursor:pointer;user-select:none}
 .tg.on{background:var(--gold);color:#16202e;border-color:var(--goldb);font-weight:700}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
-.d0{background:#555}.d1{background:var(--ok)}
 code{background:#111828;padding:1px 6px;border-radius:3px;color:var(--gold);font-size:12.5px}
+.sec{color:var(--gold);font-size:13.5px;letter-spacing:1px;margin-top:16px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -73,26 +72,25 @@ code{background:#111828;padding:1px 6px;border-radius:3px;color:var(--gold);font
     <p>这个页面直接调用 GitHub API 写文件，<b>不经过任何服务器</b>。Token 只存在你自己浏览器里。</p>
     <label>GitHub Token（Fine-grained，只需 Contents: Read and write）</label>
     <input id="token" type="password" placeholder="github_pat_... 或 ghp_..." autocomplete="off">
-    <p class="hint">生成地址：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → 选仓库 <code>windclimes/ff14-gua</code> → 权限只勾 <code>Contents: Read and write</code> → 有效期选 90 天或更长</p>
-    <div class="row-btns">
-      <button class="btn-gold" id="saveToken">保存并连接</button>
-    </div>
+    <p class="hint">生成：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → 选仓库 <code>windclimes/ff14-gua</code> → 权限只勾 <code>Contents: Read and write</code></p>
+    <div class="row-btns"><button class="btn-gold" id="saveToken">保存并连接</button></div>
     <div class="err" id="setupErr"></div>
   </div>
 </section>
 
 <section id="app" style="display:none">
+
   <h2>内容列表</h2>
   <div class="panel">
     <div class="row-btns" style="margin:0">
       <button class="btn-gold" id="newBtn">+ 新建一条瓜</button>
-      <button class="btn-ghost" id="reloadBtn">刷新列表</button>
+      <button id="reloadBtn">刷新列表</button>
     </div>
     <div class="list" id="list"></div>
     <div class="err" id="listErr"></div>
   </div>
 
-  <h2>草稿箱（只存在本机浏览器，不会发布）</h2>
+  <h2>草稿箱（只存本机浏览器，不会发布）</h2>
   <div class="panel">
     <div class="list" id="draftList"></div>
     <div class="hint" id="draftEmpty">暂无草稿。填表时点「保存草稿」即可存在这里。</div>
@@ -100,6 +98,7 @@ code{background:#111828;padding:1px 6px;border-radius:3px;color:var(--gold);font
 
   <h2 id="formTitle">新建</h2>
   <div class="panel">
+
     <div class="row">
       <div>
         <label>标题（写事实，不写评价）</label>
@@ -110,14 +109,18 @@ code{background:#111828;padding:1px 6px;border-radius:3px;color:var(--gold);font
         <input id="f_date" type="date">
       </div>
     </div>
+
     <div class="row">
       <div>
-        <label>服务器</label>
-        <select id="f_server">
-          <option>拉诺西亚</option><option>格里达尼亚</option><option>利姆萨·罗敏萨</option>
-          <option>乌尔达哈</option><option>摩杜纳</option><option>红玉海</option>
-          <option>神意之地</option><option>幻影群岛</option><option>静语庄园</option>
-          <option>各大区通用</option><option>国际服</option>
+        <label>大区</label>
+        <select id="f_region">
+          <option value="">未指定</option>
+          <option>陆行鸟</option>
+          <option>莫古力</option>
+          <option>猫小胖</option>
+          <option>豆豆柴</option>
+          <option>跨大区 / 通用</option>
+          <option>国际服</option>
         </select>
       </div>
       <div>
@@ -127,45 +130,84 @@ code{background:#111828;padding:1px 6px;border-radius:3px;color:var(--gold);font
         </select>
       </div>
     </div>
-    <label>涉及角色（用化名，逗号分隔）</label>
-    <input id="f_chars" placeholder="导师A, 新人B">
-    <label>标签（点选，或自己输入新标签）</label>
+
+    <div class="sec">当事人</div>
+
+    <label>挂人者（发帖一方）· 角色ID + 服务器</label>
+    <div class="row">
+      <input id="f_poster_id" placeholder="角色ID（或化名，如 导师A）">
+      <input id="f_poster_sv" list="servers" placeholder="服务器，如 拉诺西亚">
+    </div>
+
+    <label>被挂者（被发帖一方）· 角色ID + 服务器</label>
+    <div class="row">
+      <input id="f_target_id" placeholder="角色ID（或化名，如 新人B）">
+      <input id="f_target_sv" list="servers" placeholder="服务器，如 拉诺西亚">
+    </div>
+
+    <label>其他涉及角色（可选，逗号分隔）</label>
+    <input id="f_chars" placeholder="旁观者C, 团长D">
+
+    <datalist id="servers"></datalist>
+
+    <div class="sec">标签</div>
     <div class="tagline" id="tags"></div>
     <input id="tagInput" placeholder="输入新标签后按回车，例如：挖宝、RP店、代清" style="margin-top:8px">
+
     <label>一句话摘要（卡片上显示）</label>
     <input id="f_summary" placeholder="一句话说清这条瓜是什么">
+
     <label>正文（Markdown）</label>
-    <textarea id="f_body" placeholder="## 事件经过&#10;&#10;**07-21**　发生了什么。&#10;&#10;## 证据来源&#10;&#10;- 公开帖链接（已脱敏）&#10;&#10;## 当事人回应&#10;&#10;未见回应。&#10;&#10;## 现状&#10;&#10;未解决。"></textarea>
+    <textarea id="f_body"></textarea>
+
     <div class="row-btns">
       <button class="btn-gold" id="publishBtn">发布到网站</button>
-      <button class="btn-ghost" id="draftBtn">保存草稿</button>
-      <button class="btn-ghost" id="cancelBtn">取消</button>
-      <button class="btn-ghost" id="deleteBtn" style="display:none;color:var(--bad)">删除这条</button>
+      <button id="draftBtn">保存草稿</button>
+      <button id="cancelBtn">清空</button>
+      <button id="deleteBtn" style="display:none;color:var(--bad)">删除这条</button>
     </div>
     <div class="ok" id="pubOk"></div>
     <div class="err" id="pubErr"></div>
   </div>
+
+  <p class="hint" style="text-align:center;margin-top:30px">
+    发布后约 1 分钟网站自动更新 · <a href="../index.html" target="_blank">查看网站 →</a>
+  </p>
 </section>
-
-<p class="hint" style="text-align:center;margin-top:30px">
-  发布后约 1 分钟，网站会自动更新。<a href="../index.html" target="_blank">查看网站 →</a>
-</p>
-
 </main>
+
 <script>
-const REPO = 'windclimes/ff14-gua';
-const DIR = 'data';
-const API = `https://api.github.com/repos/${REPO}/contents/${DIR}`;
+/* ===================== 配置 ===================== */
+const REPO  = 'windclimes/ff14-gua';
+const DIR   = 'data';
+const BRANCH = 'main';
+const API   = `https://api.github.com/repos/${REPO}/contents/${DIR}`;
+const DKEY  = 'gua_drafts';
+const TKEY  = 'gh_pat';
+
+/* 服务器建议（可自由输入，不限于此表；想补全直接改这个数组） */
+const SERVERS = [
+  // 陆行鸟
+  '红玉海','拉诺西亚','幻影群岛','神意之地','萌芽池','摩杜纳','宇宙和音','沃仙曦染',
+  // 莫古力
+  '巴哈姆特','海猫茶屋','拂晓之间','白金幻象','龙巢神殿','水晶塔','延夏',
+  // 猫小胖
+  '静语庄园','紫水栈桥','神拳痕','白银乡','红莲','摩杜纳',
+  // 豆豆柴
+  '亚历山大','神典石','穹顶皓天','水晶序曲',
+];
 const TAGS_DEFAULT = ['绝本','零式','团队矛盾','代练','RMT','封号','招募欺诈','鸽子','社死','其他'];
-let tagPool = [...TAGS_DEFAULT];   // 已有标签 + 本次新加的
-let token = localStorage.getItem('gh_pat') || '';
-let files = [];        // [{name, sha, slug}]
-let editing = null;    // 正在编辑的 slug
+
+/* ===================== 状态 ===================== */
+let token = localStorage.getItem(TKEY) || '';
+let files = [];              // [{name, slug}]
+let editing = null;          // 正在编辑的 slug
 let pickedTags = new Set();
+let tagPool = [...TAGS_DEFAULT];
 
 const $ = id => document.getElementById(id);
 
-/* ---------- GitHub API ---------- */
+/* ===================== GitHub API ===================== */
 async function gh(url, opts = {}) {
   const res = await fetch(url, {
     ...opts,
@@ -182,17 +224,18 @@ async function gh(url, opts = {}) {
   }
   return res.status === 204 ? null : res.json();
 }
-
-const b64 = s => btoa(unescape(encodeURIComponent(s)));
+const b64   = s => btoa(unescape(encodeURIComponent(s)));
 const unb64 = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
 
+/* ===================== 列表 ===================== */
 async function loadList() {
   $('listErr').textContent = '';
   try {
-    const arr = await gh(`${API}?ref=main`);
-    files = arr.filter(f => f.name.endsWith('.md') && f.name.toUpperCase() !== 'README.MD')
-               .map(f => ({ name: f.name, sha: f.sha, slug: f.name.replace(/\.md$/, '') }));
-    files.sort((a, b) => b.name.localeCompare(a.name));
+    const arr = await gh(`${API}?ref=${BRANCH}`);
+    files = arr
+      .filter(f => f.name.endsWith('.md') && f.name.toUpperCase() !== 'README.MD')
+      .map(f => ({ name: f.name, slug: f.name.replace(/\.md$/, '') }))
+      .sort((a, b) => b.name.localeCompare(a.name));
     renderList();
   } catch (e) {
     $('listErr').textContent = '读取失败：' + e.message;
@@ -204,29 +247,25 @@ function renderList() {
   box.innerHTML = '';
   if (!files.length) { box.innerHTML = '<div class="hint">还没有内容。</div>'; return; }
   files.forEach(f => {
-    const d = document.createElement('div');
-    d.className = 'item';
-    d.innerHTML = `<span class="nm">${f.name}</span>
-      <span class="act">
-        <button class="btn-ghost" data-edit="${f.slug}">编辑</button>
-      </span>`;
-    box.appendChild(d);
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `<span class="nm">${f.name}</span>
+      <span class="act"><button data-edit="${f.slug}">编辑</button></span>`;
+    box.appendChild(el);
   });
   box.querySelectorAll('[data-edit]').forEach(b =>
     b.addEventListener('click', () => openEdit(b.dataset.edit)));
 }
 
-/* ---------- 表单 ---------- */
+/* ===================== 标签 ===================== */
 function renderTags() {
   const box = $('tags');
   box.innerHTML = '';
-  // 已有池 + 已选但池里没有的（自定义标签）
-  const all = [...new Set([...tagPool.filter(t => TAGS_DEFAULT.includes(t) || true), ...pickedTags])];
+  const all = [...new Set([...tagPool, ...pickedTags])];
   all.forEach(t => {
     const s = document.createElement('span');
     s.className = 'tg' + (pickedTags.has(t) ? ' on' : '');
     s.textContent = t;
-    s.title = '点击选中/取消';
     s.addEventListener('click', () => {
       pickedTags.has(t) ? pickedTags.delete(t) : pickedTags.add(t);
       renderTags();
@@ -236,7 +275,7 @@ function renderTags() {
 }
 
 function addCustomTag() {
-  const v = $('tagInput').value.trim().replace(/[,，、\s]+/g, '');
+  const v = $('tagInput').value.trim().replace(/[,，、]+/g, '');
   if (!v) return;
   if (!tagPool.includes(v)) tagPool.unshift(v);
   pickedTags.add(v);
@@ -252,42 +291,84 @@ async function loadTagPool() {
       tagPool = [...new Set([...TAGS_DEFAULT, ...arr])];
       renderTags();
     }
-  } catch (e) { /* 忽略，用默认表 */ }
+  } catch (e) { /* 用默认表 */ }
 }
 
+function renderServers() {
+  const dl = $('servers');
+  dl.innerHTML = '';
+  [...new Set(SERVERS)].forEach(s => {
+    const o = document.createElement('option');
+    o.value = s;
+    dl.appendChild(o);
+  });
+}
 
-/* ---------- 草稿（localStorage） ---------- */
-const DKEY = 'gua_drafts';
-const readDrafts = () => { try { return JSON.parse(localStorage.getItem(DKEY) || '{}'); } catch { return {}; } };
+/* ===================== 人物格式 ===================== */
+function fmtPerson(id, sv) {
+  id = (id || '').trim();
+  sv = (sv || '').trim();
+  if (!id && !sv) return '';
+  if (!sv) return id;
+  return id ? `${id}@${sv}` : `@${sv}`;
+}
+function splitPerson(s) {
+  s = (s || '').trim();
+  const i = s.lastIndexOf('@');
+  return i > 0 ? [s.slice(0, i), s.slice(i + 1)] : [s, ''];
+}
+
+/* ===================== 草稿 ===================== */
+const readDrafts  = () => { try { return JSON.parse(localStorage.getItem(DKEY) || '{}'); } catch { return {}; } };
 const writeDrafts = o => localStorage.setItem(DKEY, JSON.stringify(o));
-const draftId = () => editing || 'new';
+const draftId     = () => editing || 'new';
 
 function collectForm() {
   return {
-    title: f_title.value,
-    date: f_date.value,
-    server: f_server.value,
-    status: f_status.value,
-    chars: f_chars.value,
-    summary: f_summary.value,
-    body: f_body.value,
+    title: $('f_title').value,
+    date: $('f_date').value,
+    region: $('f_region').value,
+    status: $('f_status').value,
+    posterId: $('f_poster_id').value,
+    posterSv: $('f_poster_sv').value,
+    targetId: $('f_target_id').value,
+    targetSv: $('f_target_sv').value,
+    chars: $('f_chars').value,
+    summary: $('f_summary').value,
+    body: $('f_body').value,
     tags: [...pickedTags],
     savedAt: Date.now(),
   };
 }
 
+function applyForm(d) {
+  $('f_title').value   = d.title   || '';
+  $('f_date').value    = d.date    || '';
+  $('f_region').value  = d.region  || '';
+  $('f_status').value  = d.status  || '未回应';
+  $('f_poster_id').value = d.posterId || '';
+  $('f_poster_sv').value = d.posterSv || '';
+  $('f_target_id').value = d.targetId || '';
+  $('f_target_sv').value = d.targetSv || '';
+  $('f_chars').value   = d.chars   || '';
+  $('f_summary').value = d.summary || '';
+  $('f_body').value    = d.body    || '';
+  pickedTags = new Set(d.tags || []);
+  renderTags();
+}
+
 function saveDraft(silent) {
   const d = collectForm();
   if (!d.title.trim() && !d.body.trim()) {
-    if (!silent) pubErr.textContent = '标题和正文都空着，没必要存草稿';
+    if (!silent) $('pubErr').textContent = '标题和正文都空着，不用存草稿';
     return false;
   }
   const o = readDrafts();
   o[draftId()] = d;
   writeDrafts(o);
   renderDrafts();
-  pubOk.textContent = '✔ 草稿已保存（只在本机，不会发布）';
-  pubErr.textContent = '';
+  $('pubOk').textContent = '✔ 草稿已保存（只在本机）';
+  $('pubErr').textContent = '';
   return true;
 }
 
@@ -295,20 +376,12 @@ function restoreDraft(id) {
   const d = readDrafts()[id];
   if (!d) return;
   editing = (id === 'new') ? null : id;
-  formTitle.textContent = editing ? ('编辑：' + editing + '（草稿）') : '新建（草稿）';
-  f_title.value = d.title || '';
-  f_date.value = d.date || '';
-  f_server.value = d.server || '拉诺西亚';
-  f_status.value = d.status || '未回应';
-  f_chars.value = d.chars || '';
-  f_summary.value = d.summary || '';
-  f_body.value = d.body || '';
-  pickedTags = new Set(d.tags || []);
-  renderTags();
-  deleteBtn.style.display = editing ? '' : 'none';
-  pubOk.textContent = '↺ 已恢复草稿，改完记得点「发布到网站」';
-  pubErr.textContent = '';
-  window.scrollTo({ top: formTitle.offsetTop - 80, behavior: 'smooth' });
+  $('formTitle').textContent = editing ? `编辑：${editing}（草稿）` : '新建（草稿）';
+  $('deleteBtn').style.display = editing ? '' : 'none';
+  applyForm(d);
+  $('pubOk').textContent = '↺ 已恢复草稿，改完点「发布到网站」';
+  $('pubErr').textContent = '';
+  window.scrollTo({ top: $('formTitle').offsetTop - 80, behavior: 'smooth' });
 }
 
 function dropDraft(id) {
@@ -321,39 +394,43 @@ function dropDraft(id) {
 function renderDrafts() {
   const o = readDrafts();
   const keys = Object.keys(o).sort((a, b) => (o[b].savedAt || 0) - (o[a].savedAt || 0));
-  const box = draftList;
+  const box = $('draftList');
   box.innerHTML = '';
-  draftEmpty.style.display = keys.length ? 'none' : '';
+  $('draftEmpty').style.display = keys.length ? 'none' : '';
   keys.forEach(k => {
     const d = o[k];
-    const tm = new Date(d.savedAt || Date.now());
-    const stamp = tm.getMonth() + 1 + '-' + tm.getDate() + ' ' +
-                  String(tm.getHours()).padStart(2, '0') + ':' + String(tm.getMinutes()).padStart(2, '0');
+    const t = new Date(d.savedAt || Date.now());
+    const stamp = `${t.getMonth() + 1}-${t.getDate()} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
     const el = document.createElement('div');
     el.className = 'item';
-    el.innerHTML = <span class=nm>
-        <span style="color:var(--dim);font-size:12px"> · </span></span>
+    el.innerHTML = `<span class="nm">${(d.title || '(无标题)').slice(0, 32)}
+        <span style="color:var(--dim);font-size:12px"> · ${stamp}${k === 'new' ? ' · 新建' : ''}</span></span>
       <span class="act">
-        <button class="btn-ghost" data-rs="">继续编辑</button>
-        <button class="btn-ghost" data-dl="" style="color:var(--bad)">删</button>
-      </span>;
+        <button data-rs="${k}">继续编辑</button>
+        <button data-dl="${k}" style="color:var(--bad)">删</button>
+      </span>`;
     box.appendChild(el);
   });
   box.querySelectorAll('[data-rs]').forEach(b => b.addEventListener('click', () => restoreDraft(b.dataset.rs)));
   box.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => {
     dropDraft(b.dataset.dl);
-    pubOk.textContent = '草稿已删除';
+    $('pubOk').textContent = '草稿已删除';
   }));
 }
 
+/* ===================== 表单 ===================== */
 function resetForm() {
   editing = null;
   pickedTags = new Set();
   $('formTitle').textContent = '新建';
   $('f_title').value = '';
   $('f_date').value = new Date().toISOString().slice(0, 10);
-  $('f_server').value = '拉诺西亚';
+  $('f_region').value = '';
   $('f_status').value = '未回应';
+  $('f_poster_id').value = '';
+  $('f_poster_sv').value = '';
+  $('f_target_id').value = '';
+  $('f_target_sv').value = '';
   $('f_chars').value = '';
   $('f_summary').value = '';
   $('f_body').value = '## 事件经过\n\n**MM-DD**　发生了什么。\n\n## 证据来源\n\n- 公开帖链接（已脱敏）\n\n## 当事人回应\n\n未见回应。\n\n## 现状\n\n未解决。';
@@ -361,19 +438,27 @@ function resetForm() {
   $('pubOk').textContent = '';
   $('pubErr').textContent = '';
   renderTags();
-  window.scrollTo({ top: $('formTitle').offsetTop - 80, behavior: 'smooth' });
 }
 
 function buildMd() {
-  const tags = [...pickedTags];
-  const chars = $('f_chars').value.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
-  const fm = [
+  const others  = $('f_chars').value.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+  const posters = [fmtPerson($('f_poster_id').value, $('f_poster_sv').value)].filter(Boolean);
+  const targets = [fmtPerson($('f_target_id').value, $('f_target_sv').value)].filter(Boolean);
+  const chars   = [...posters, ...targets, ...others];
+  const region  = $('f_region').value;
+  const srv     = (posters[0] || targets[0] || '');
+  const srvName = srv.includes('@') ? srv.split('@').pop() : '';
+
+  return [
     '---',
     `title: ${$('f_title').value.trim()}`,
     `date: ${$('f_date').value}`,
-    `server: ${$('f_server').value}`,
+    `server: ${srvName || region || '未标注'}`,
+    `region: ${region}`,
     `characters: [${chars.join(', ')}]`,
-    `tags: [${tags.join(', ')}]`,
+    `posters: [${posters.join(', ')}]`,
+    `targets: [${targets.join(', ')}]`,
+    `tags: [${[...pickedTags].join(', ')}]`,
     `status: ${$('f_status').value}`,
     `summary: ${$('f_summary').value.trim()}`,
     '---',
@@ -381,48 +466,46 @@ function buildMd() {
     $('f_body').value.trim(),
     '',
   ].join('\n');
-  return fm;
 }
 
 function newFileName() {
-  const slugBase = ($('f_title').value || 'entry')
+  const base = ($('f_title').value || 'entry')
     .replace(/[^\u4e00-\u9fa5a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'entry';
   const d = ($('f_date').value || '').replace(/-/g, '') || Date.now();
-  return `g${d}-${slugBase}.md`;
+  return `g${d}-${base}.md`;
 }
 
+/* ===================== 发布 / 编辑 / 删除 ===================== */
 async function publish() {
-  $('pubOk').textContent = ''; $('pubErr').textContent = '';
-  const title = $('f_title').value.trim();
-  if (!title) { $('pubErr').textContent = '标题不能为空'; return; }
-  if (!$('f_summary').value.trim()) { $('pubErr').textContent = '摘要不能为空（卡片上要显示）'; return; }
+  $('pubOk').textContent = '';
+  $('pubErr').textContent = '';
+  if (!$('f_title').value.trim())   { $('pubErr').textContent = '标题不能为空'; return; }
+  if (!$('f_summary').value.trim()) { $('pubErr').textContent = '摘要不能为空（卡片要显示）'; return; }
 
-  const content = buildMd();
   const name = editing ? editing + '.md' : newFileName();
-  const path = `${DIR}/${name}`;
-
   try {
     $('publishBtn').disabled = true;
     $('publishBtn').textContent = '发布中…';
 
     let sha = null;
     if (editing) {
-      const cur = await gh(`${API}/${encodeURIComponent(name)}?ref=main`);
+      const cur = await gh(`${API}/${encodeURIComponent(name)}?ref=${BRANCH}`);
       sha = cur.sha;
     }
     await gh(`${API}/${encodeURIComponent(name)}`, {
       method: 'PUT',
       body: JSON.stringify({
-        message: `content: ${editing ? '更新' : '新增'} ${title.slice(0, 30)}`,
-        content: b64(content),
-        branch: 'main',
+        message: `content: ${editing ? '更新' : '新增'} ${$('f_title').value.trim().slice(0, 30)}`,
+        content: b64(buildMd()),
+        branch: BRANCH,
         ...(sha ? { sha } : {}),
       }),
     });
+
+    dropDraft(editing || 'new');
     $('pubOk').textContent = editing
       ? '✔ 已更新，约 1 分钟后网站刷新'
       : `✔ 已发布（${name}），约 1 分钟后网站刷新`;
-    dropDraft(editing || 'new');
     await loadList();
     if (!editing) resetForm();
   } catch (e) {
@@ -434,31 +517,36 @@ async function publish() {
 }
 
 async function openEdit(slug) {
-  $('pubOk').textContent = ''; $('pubErr').textContent = '';
+  $('pubOk').textContent = '';
+  $('pubErr').textContent = '';
   try {
-    const f = await gh(`${API}/${encodeURIComponent(slug + '.md')}?ref=main`);
+    const f = await gh(`${API}/${encodeURIComponent(slug + '.md')}?ref=${BRANCH}`);
     const raw = unb64(f.content);
     const m = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
     if (!m) throw new Error('front matter 解析失败');
-    const head = {}, body = m[2];
+
+    const head = {};
     m[1].split('\n').forEach(line => {
-      const i = line.indexOf(':'); if (i < 0) return;
-      head[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+      const i = line.indexOf(':');
+      if (i > 0) head[line.slice(0, i).trim()] = line.slice(i + 1).trim();
     });
     const arr = v => (v || '').replace(/^\[|\]$/g, '').split(',').map(s => s.trim()).filter(Boolean);
 
+    const posters = arr(head.posters);
+    const targets = arr(head.targets);
+    const [pid, psv] = splitPerson(posters[0] || '');
+    const [tid, tsv] = splitPerson(targets[0] || '');
+    const known = new Set([...posters, ...targets]);
+
     editing = slug;
     $('formTitle').textContent = '编辑：' + slug;
-    $('f_title').value = head.title || '';
-    $('f_date').value = head.date || '';
-    $('f_server').value = head.server || '拉诺西亚';
-    $('f_status').value = head.status || '未回应';
-    $('f_chars').value = arr(head.characters).join(', ');
-    $('f_summary').value = head.summary || '';
-    $('f_body').value = body.trim();
-    pickedTags = new Set(arr(head.tags));
-    renderTags();
     $('deleteBtn').style.display = '';
+    applyForm({
+      title: head.title, date: head.date, region: head.region, status: head.status,
+      posterId: pid, posterSv: psv, targetId: tid, targetSv: tsv,
+      chars: arr(head.characters).filter(c => !known.has(c)).join(', '),
+      summary: head.summary, body: m[2].trim(), tags: arr(head.tags),
+    });
     window.scrollTo({ top: $('formTitle').offsetTop - 80, behavior: 'smooth' });
   } catch (e) {
     $('listErr').textContent = '读取条目失败：' + e.message;
@@ -467,12 +555,12 @@ async function openEdit(slug) {
 
 async function removeEntry() {
   if (!editing) return;
-  if (!confirm('确定删除「' + editing + '」？删除后网站会同步移除。')) return;
+  if (!confirm(`确定删除「${editing}」？删除后网站会同步移除。`)) return;
   try {
-    const cur = await gh(`${API}/${encodeURIComponent(editing + '.md')}?ref=main`);
+    const cur = await gh(`${API}/${encodeURIComponent(editing + '.md')}?ref=${BRANCH}`);
     await gh(`${API}/${encodeURIComponent(editing + '.md')}`, {
       method: 'DELETE',
-      body: JSON.stringify({ message: 'content: 删除 ' + editing, sha: cur.sha, branch: 'main' }),
+      body: JSON.stringify({ message: 'content: 删除 ' + editing, sha: cur.sha, branch: BRANCH }),
     });
     $('pubOk').textContent = '✔ 已删除，约 1 分钟后网站刷新';
     await loadList();
@@ -482,7 +570,7 @@ async function removeEntry() {
   }
 }
 
-/* ---------- 初始化 ---------- */
+/* ===================== 连接与初始化 ===================== */
 async function connect() {
   $('setupErr').textContent = '';
   const t = $('token').value.trim();
@@ -490,7 +578,7 @@ async function connect() {
   token = t;
   try {
     await gh(`https://api.github.com/repos/${REPO}`);
-    localStorage.setItem('gh_pat', t);
+    localStorage.setItem(TKEY, t);
     boot();
   } catch (e) {
     $('setupErr').textContent = 'Token 无效或权限不足：' + e.message;
@@ -501,12 +589,11 @@ function boot() {
   $('setup').style.display = 'none';
   $('app').style.display = '';
   $('logout').style.display = '';
+  renderServers();
   resetForm();
   renderDrafts();
   const d = readDrafts();
-  if (d['new'] && (d['new'].title || d['new'].body)) {
-    setTimeout(() => restoreDraft('new'), 60);
-  }
+  if (d['new'] && (d['new'].title || d['new'].body)) setTimeout(() => restoreDraft('new'), 60);
   loadTagPool();
   loadList();
 }
@@ -514,16 +601,20 @@ function boot() {
 $('saveToken').addEventListener('click', connect);
 $('logout').addEventListener('click', e => {
   e.preventDefault();
-  localStorage.removeItem('gh_pat');
+  localStorage.removeItem(TKEY);
   location.reload();
 });
 $('newBtn').addEventListener('click', resetForm);
 $('reloadBtn').addEventListener('click', loadList);
 $('publishBtn').addEventListener('click', publish);
+$('draftBtn').addEventListener('click', () => saveDraft(false));
 $('cancelBtn').addEventListener('click', resetForm);
 $('deleteBtn').addEventListener('click', removeEntry);
+$('tagInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); addCustomTag(); }
+});
 
-if (token) { boot(); }
+if (token) boot();
 </script>
 </body>
 </html>
