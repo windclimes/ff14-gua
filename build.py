@@ -132,6 +132,7 @@ PAGE = """<!DOCTYPE html>
 <footer class="site-foot">
   <p>{site} · {sub}</p>
   <p>本站只记录公开可查的事实与证据，不评价个人品行。涉及本人内容可申请更正或删除。</p>
+  <p><a href="{root}admin.html">编辑后台</a></p>
 </footer>
 </body>
 </html>
