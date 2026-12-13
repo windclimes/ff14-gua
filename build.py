@@ -128,8 +128,8 @@ PAGE = """<!DOCTYPE html>
 </head>
 <body>
 <header class="site-head">
-  <a class="brand" href="{root}index.html">{site}</a>
-  <nav><a href="{root}index.html">全部瓜</a><a href="{root}about.html">免责与申诉</a></nav>
+  <a class="brand" href="{home}">{site}</a>
+  <nav><a href="{home}">全部瓜</a><a href="{root}about">免责与申诉</a></nav>
 </header>
 <main>
 {content}
@@ -137,13 +137,13 @@ PAGE = """<!DOCTYPE html>
 <footer class="site-foot">
   <p>{site} · {sub}</p>
   <p>本站只记录公开可查的事实与证据，不评价个人品行。涉及本人内容可申请更正或删除。</p>
-  <p><a href="{root}admin.html">编辑后台</a></p>
+  <p><a href="{root}admin">编辑后台</a></p>
 </footer>
 </body>
 </html>
 """
 
-CARD = """<a class="card" href="{root}gua/{slug}.html" data-tags="{tags}" data-text="{search}">
+CARD = """<a class="card" href="{root}gua/{slug}" data-tags="{tags}" data-text="{search}">
   <div class="card-top"><span class="date">{date}</span><span class="status s-{stcls}">{status}</span></div>
   <h3>{title}</h3>
   <p class="summary">{summary}</p>
@@ -208,7 +208,7 @@ chips.forEach(ch => ch.addEventListener('click', () => {{
 }}));
 </script>
 """
-    return PAGE.format(title=SITE_TITLE, desc=SITE_SUB, css=CSS_LINK, root="",
+    return PAGE.format(title=SITE_TITLE, desc=SITE_SUB, css=CSS_LINK, root="", home="./",
                        site=SITE_TITLE, sub=SITE_SUB, content=content)
 
 
@@ -223,7 +223,7 @@ def render_detail(it):
 
     content = f"""
 <article class="detail">
-  <a class="back" href="../index.html">← 返回</a>
+  <a class="back" href="../">← 返回</a>
   <h1>{html.escape(it["title"])}</h1>
   <div class="meta">
     <span>{html.escape(it["date"])}</span>
@@ -236,13 +236,13 @@ def render_detail(it):
   <div class="body">{body}</div>
   <div class="notice">
     <p>本页只记录<b>公开可查的事实与证据</b>，不评价个人品行，不代表对争议的最终判断。</p>
-    <p>如你是当事人，认为内容失实或需要更正、删除，请走<a href="../about.html">申诉通道</a>，我们会在核实后 3 日内处理。</p>
+    <p>如你是当事人，认为内容失实或需要更正、删除，请走<a href="../about">申诉通道</a>，我们会在核实后 3 日内处理。</p>
   </div>
 </article>
 """
     return PAGE.format(title=it["title"] + " · " + SITE_TITLE, desc=html.escape(it["summary"]) or SITE_TITLE,
                        posters=posters, targets=targets,
-                       css="../" + CSS_LINK, root="../", site=SITE_TITLE, sub=SITE_SUB, content=content)
+                       css="../" + CSS_LINK, root="../", home="../", site=SITE_TITLE, sub=SITE_SUB, content=content)
 
 
 ABOUT_BODY = """
@@ -277,7 +277,7 @@ ABOUT_BODY = """
 def render_about():
     content = f'<article class="detail prose">{md_to_html(ABOUT_BODY)}</article>'
     return PAGE.format(title="免责与申诉 · " + SITE_TITLE, desc="免责声明、内容底线与申诉删除通道",
-                       css=CSS_LINK, root="", site=SITE_TITLE, sub=SITE_SUB, content=content)
+                       css=CSS_LINK, root="", home="./", site=SITE_TITLE, sub=SITE_SUB, content=content)
 
 
 # ---------------- 主流程 ----------------
